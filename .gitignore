@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+### Load Test Artifacts ###
+load-tests/results/

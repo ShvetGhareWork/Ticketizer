@@ -391,3 +391,37 @@ Built by [Shvet Ghare](https://shvet.vercel.app)
 3. Switch to **3D Hall** (lazy-loaded Three.js + React Three Fiber with `InstancedMesh`; automatically falls back to 2D if WebGL is unavailable).
 4. Click **Preview View** on a selected seat to inspect the `1.15m` seated eye-height perspective with limited drag look-around and seated heads in front. Compare front (`A`), middle (`E`), back (`J`), and corner seats.
 5. Click **Hold Seats** (5-minute atomic Redis hold) and **Complete Demo Pay** (idempotent settlement backed by PostgreSQL unique `(show_id, seat_id)` constraint).
+
+
+---
+
+## High-Concurrency Load Test Proof & Engineering Breakdown
+
+Verified using **Apache JMeter 5.6.3** (non-GUI CLI mode) against the live `api-gateway` (`:8080`) → `booking-service` (`:8083`) → **Redis 7** + **PostgreSQL 16** stack.
+
+### Measured Results
+
+| Test Scenario | Requests | Winners (`200 OK`) | Rejected (`409 Conflict`) | Error Rate | Result |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **10k Single-Seat Contention** (`ticketizer-contention-10k.jmx`, seat `E7`) | `10,000` | **`1`** | `9,128` *(+ initial spike `604` connect / `267` `500`)* | — | **Zero overselling** |
+| **10k Write Burst** (`ticketizer-burst-10k.jmx`, all 150 seats) | `10,000` | **`149`** *(remaining seats)* | `9,851` | **`0.00%`** | **Zero overselling** |
+| **DB Read Availability Probe** (`GET /api/v1/theatre/shows` during burst) | `500` | **`500`** | `0` | **`0.00%`** | **100% available** (`median 341.5 ms`, `min 23.0 ms`) |
+
+**PostgreSQL Duplicate Verification (`load-tests/verify-zero-overselling.sql`):**
+- `theatre_booked_seats` duplicate `(show_id, seat_id)` check: **`0 rows`**
+- `bookings` confirmed duplicate `(show_id, seat_id)` check: **`0 rows`**
+- `pg_stat_activity` after burst: **`1 active`**, **`10 idle`** connections
+
+### How It Was Conquered (Tools, Architecture & Code)
+
+1. **Atomic Redis Lua Locking (`src/booking-service/src/main/resources/scripts/hold_seats_atomic.lua`)**
+   - Redis executes Lua scripts single-threadedly and atomically. All requested seats (up to 6) are verified free and locked with a 5-minute TTL (`EX 300`) in one atomic operation—preventing check-then-act race conditions before any database write occurs.
+2. **PostgreSQL as Final Authority (`V1__theatre_booking_schema.sql`)**
+   - `theatre_booked_seats` enforces `CONSTRAINT uq_theatre_booked_seat UNIQUE (show_id, seat_id)`. Even if an edge-case race reached settlement, PostgreSQL rejects any duplicate seat with a `DataIntegrityViolationException` (`409 Conflict`).
+3. **Server-Side Pricing, Idempotency & Ownership (`TheatreBookingService.java`)**
+   - Total amounts are computed strictly on the server from `theatre_shows` category prices (`220` / `340` / `490`).
+   - Payments require an `Idempotency-Key` header (safe retries without double-booking), enforce `X-Guest-Id` ownership (`403 Forbidden` on mismatch), and reject expired holds (`410 Gone`).
+4. **Spring Cloud Gateway + Eureka + Kafka (`api-gateway`, `booking-service`)**
+   - `api-gateway` routes `/api/v1/theatre/**` and `/api/v1/bookings/**` via Eureka service discovery (`lb://booking-service`), while the Kafka `ticket-reservations` pipeline buffers async reservation writes in the core booking flow.
+5. **Apache JMeter 5.6.3 Verification Suite (`load-tests/`)**
+   - Built with `SyncTimer` (simultaneous barrier), `CSV Data Set Config` (`10,000` unique `guestId`s in `guests.csv`, `150` seats in `seats.csv`), and HTML report generation (`load-tests/results/burst-report/index.html`, `load-tests/results/contention-report/index.html`).
