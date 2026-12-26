@@ -120,6 +120,11 @@ export default function TheatreSeatMap2D({
         ))}
       </div>
 
+      {/* Mobile Swipe Hint */}
+      <div className="mb-2 text-center text-[10px] font-semibold text-gray-400 sm:hidden">
+        Swipe horizontally to view all seats →
+      </div>
+
       {/* Scrollable Seat Grid for Mobile & Desktop */}
       <div className="overflow-x-auto pb-2" role="grid" aria-label="Theatre Seat Map (use arrow keys to navigate)">
         <div className="sr-only" aria-live="polite">
@@ -138,7 +143,7 @@ export default function TheatreSeatMap2D({
                 role="row"
                 className="flex items-center justify-between gap-2"
               >
-                <div className="w-7 shrink-0 text-center text-xs font-bold text-gray-400">
+                <div className="sticky left-0 z-10 bg-white/95 w-7 shrink-0 text-center text-xs font-bold text-gray-400">
                   {rowMeta.row}
                 </div>
 
@@ -195,7 +200,7 @@ export default function TheatreSeatMap2D({
                   })}
                 </div>
 
-                <div className="w-7 shrink-0 text-center text-xs font-bold text-gray-400">
+                <div className="sticky left-0 z-10 bg-white/95 w-7 shrink-0 text-center text-xs font-bold text-gray-400">
                   {rowMeta.row}
                 </div>
               </div>

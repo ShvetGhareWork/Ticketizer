@@ -293,7 +293,7 @@ export default function TheatreBookingPage() {
       <Header />
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 pb-36 space-y-5">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 pb-44 sm:pb-36 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
@@ -374,7 +374,7 @@ export default function TheatreBookingPage() {
             <span className="text-blue-600 font-semibold">{formattedTime}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
             {selectedSeatIds.length > 0 && (
               <button
                 type="button"
@@ -392,7 +392,7 @@ export default function TheatreBookingPage() {
             <div
               role="tablist"
               aria-label="Hall View Mode"
-              className="inline-flex bg-[#F0F4F8] border border-gray-200 rounded-lg p-1"
+              className="inline-flex flex-wrap bg-[#F0F4F8] border border-gray-200 rounded-lg p-1"
             >
               <button
                 type="button"

@@ -662,47 +662,60 @@ export default function TheatreHall3D({
   const defaultPreviewTarget = selectedSeatIds[0] ?? null;
 
   return (
-    <div className="relative border border-gray-200 bg-[#eef2f6] h-[420px] sm:h-[540px] w-full overflow-hidden rounded-xl shadow-inner touch-none">
-      {/* Top-left HUD */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5">
-        <div className="px-3 py-1.5 bg-white/90 backdrop-blur border border-gray-200 rounded-lg text-[10px] font-bold text-gray-700 uppercase tracking-wider shadow-sm">
-          {previewSeat
-            ? `Seat ${previewSeat.id} View (1.15m Eye Height) · Drag to Look Around`
-            : '3D Hall · Drag to Orbit · Click Seat to Select'}
-        </div>
-        {hoveredSeat && !previewSeat && (
-          <div className="px-3 py-1.5 bg-white/95 border border-blue-300 rounded-lg text-[11px] font-bold text-blue-900 shadow-sm">
-            Seat {hoveredSeat.id} · {hoveredSeat.category} · ${priceByCategory[hoveredSeat.category]} ·{' '}
-            {(seatStatusMap[hoveredSeat.id] ?? 'available').toUpperCase()}
+    <div className="relative border border-gray-200 bg-[#eef2f6] h-[360px] sm:h-[480px] lg:h-[540px] w-full overflow-hidden rounded-xl shadow-inner touch-none">
+      {/* Top HUD & Preview Controls (non-overlapping on mobile & desktop) */}
+      <div className="pointer-events-none absolute top-0 inset-x-0 z-10 p-2.5 sm:p-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1.5 max-w-[65%] sm:max-w-none">
+          <div className="px-2.5 py-1 bg-white/90 backdrop-blur border border-gray-200 rounded-lg text-[9px] sm:text-[10px] font-bold text-gray-700 uppercase tracking-wider shadow-sm">
+            {previewSeat ? (
+              <>
+                <span className="sm:hidden">Seat {previewSeat.id} · Drag to Look</span>
+                <span className="hidden sm:inline">
+                  Seat {previewSeat.id} View (1.15m Eye Height) · Drag to Look Around
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="sm:hidden">3D Hall · Drag / Tap Seat</span>
+                <span className="hidden sm:inline">
+                  3D Hall · Drag to Orbit · Click Seat to Select
+                </span>
+              </>
+            )}
           </div>
-        )}
+          {hoveredSeat && !previewSeat && (
+            <div className="px-2.5 py-1 bg-white/95 border border-blue-300 rounded-lg text-[10px] sm:text-[11px] font-bold text-blue-900 shadow-sm">
+              Seat {hoveredSeat.id} · {hoveredSeat.category} · ${priceByCategory[hoveredSeat.category]} ·{' '}
+              {(seatStatusMap[hoveredSeat.id] ?? 'available').toUpperCase()}
+            </div>
+          )}
+        </div>
+
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+          {previewSeat ? (
+            <button
+              type="button"
+              onClick={() => onChangePreviewSeat?.(null)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 rounded-lg text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-blue-600" />
+              <span>Exit View</span>
+            </button>
+          ) : defaultPreviewTarget ? (
+            <button
+              type="button"
+              onClick={() => onChangePreviewSeat?.(defaultPreviewTarget)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#0D6EFD] hover:bg-blue-700 text-white rounded-lg text-[11px] sm:text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Preview ({defaultPreviewTarget})</span>
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      {/* Top-right Preview View Controls */}
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-        {previewSeat ? (
-          <button
-            type="button"
-            onClick={() => onChangePreviewSeat?.(null)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 rounded-lg text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-blue-600" />
-            Exit Seat View
-          </button>
-        ) : defaultPreviewTarget ? (
-          <button
-            type="button"
-            onClick={() => onChangePreviewSeat?.(defaultPreviewTarget)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0D6EFD] hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            Preview View ({defaultPreviewTarget})
-          </button>
-        ) : null}
-      </div>
-
-      {/* Bottom-right Legend */}
-      <div className="pointer-events-none absolute bottom-3 right-3 z-10 hidden sm:flex items-center gap-3 px-3 py-1.5 bg-white/90 backdrop-blur border border-gray-200 rounded-lg text-[10px] font-bold text-gray-600 shadow-sm">
+      {/* Bottom Legend (responsive for mobile & desktop) */}
+      <div className="pointer-events-none absolute bottom-2.5 sm:bottom-3 inset-x-2.5 sm:inset-x-auto sm:right-3 z-10 flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-3 px-2.5 sm:px-3 py-1.5 bg-white/90 backdrop-blur border border-gray-200 rounded-lg text-[9px] sm:text-[10px] font-bold text-gray-600 shadow-sm">
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 bg-[#881337] inline-block rounded-xs" /> Standard
         </span>

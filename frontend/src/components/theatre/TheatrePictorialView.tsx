@@ -81,9 +81,9 @@ export default function TheatrePictorialView({
       const leftPct = 50 + xNorm * spreadHalfWidth;
       const curveLift = Math.pow(xNorm, 2) * (2.4 + t * 3.0);
       const topPct = 44.5 + t * 38.5 - curveLift;
-      const sizePx = Math.round(10 + t * 14);
+      const sizePct = Number((1.65 + t * 1.45).toFixed(2));
 
-      return { seat, leftPct, topPct, sizePx, rIdx };
+      return { seat, leftPct, topPct, sizePct, rIdx };
     });
   }, [layout.seats, layout.rows.length, rowIndexMap]);
 
@@ -197,7 +197,7 @@ export default function TheatrePictorialView({
 
           {/* Clickable Seat Hotspots (Overview Mode) */}
           {!previewSeatId &&
-            hotspots.map(({ seat, leftPct, topPct, sizePx }) => {
+            hotspots.map(({ seat, leftPct, topPct, sizePct }) => {
               const status = seatStatusMap[seat.id] ?? 'available';
               const isSelected = selectedSet.has(seat.id);
               const isDisabled = status === 'booked' || status === 'held';
@@ -225,11 +225,10 @@ export default function TheatrePictorialView({
                   style={{
                     left: `${leftPct}%`,
                     top: `${topPct}%`,
-                    width: `${sizePx}px`,
-                    height: `${sizePx}px`,
+                    width: `${sizePct}%`,
                     transform: 'translate(-50%, -50%)',
                   }}
-                  className={`absolute rounded-full border transition-all duration-150 ${dotClass}`}
+                  className={`absolute aspect-square rounded-full border transition-all duration-150 ${dotClass}`}
                 />
               );
             })}
