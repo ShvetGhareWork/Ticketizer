@@ -21,7 +21,7 @@ jobs:
           cache: maven
 
       - name: Run booking-service tests
-        run: ./mvnw -pl src/booking-service -am test
+        run: chmod +x mvnw && ./mvnw -pl src/booking-service -am test
 
   frontend-build:
     name: Frontend Typecheck & Next.js Build

@@ -68,6 +68,7 @@ jobs:
           DB_PORT: 5499
           REDIS_HOST: localhost
         run: |
+          chmod +x mvnw
           ./mvnw -pl src/booking-service -am package -DskipTests
           nohup java -jar src/booking-service/target/booking-service-0.0.1-SNAPSHOT.jar > booking-service.log 2>&1 &
           for i in $(seq 1 30); do
