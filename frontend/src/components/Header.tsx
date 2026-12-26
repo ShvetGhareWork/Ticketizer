@@ -60,6 +60,16 @@ export default function Header() {
             >
               NOTIFICATIONS
             </Link>
+            <Link
+              href="/theatre"
+              className={`${
+                pathname === "/theatre"
+                  ? "text-blue-600 border-b-2 border-blue-600 pb-1"
+                  : "hover:text-gray-900 transition-colors"
+              }`}
+            >
+              3D THEATRE
+            </Link>
           </div>
         )}
       </div>

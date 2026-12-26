@@ -358,3 +358,36 @@ git push origin feature/your-feature
 Built by [Shvet Ghare](https://shvet.vercel.app)
 
 </div>
+
+
+---
+
+## 3D Theatre Seat Booking (Demo)
+
+### Setup Steps
+1. **Start infrastructure** (PostgreSQL, Redis, Eureka):
+   ```bash
+   docker compose up -d postgres redis eureka-server
+   ```
+2. **Run backend services** (`booking-service` with Flyway migration `V1__theatre_booking_schema.sql`, and `api-gateway`):
+   ```bash
+   ./mvnw -pl src/booking-service spring-boot:run
+   ./mvnw -pl src/api-gateway spring-boot:run
+   ```
+3. **Run the frontend**:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+4. **Run tests** (including 100-simultaneous-request hold concurrency test, expiry, idempotency, and ownership checks):
+   ```bash
+   ./mvnw -pl src/booking-service -am test
+   ```
+
+### Short Demo Script
+1. Open `http://localhost:3000/theatre` (or any show's seat page at `/events/{id}/shows/{showId}/seats`).
+2. Pick a show and select up to 6 seats on the **2D Map** (keyboard navigation supported with `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`).
+3. Switch to **3D Hall** (lazy-loaded Three.js + React Three Fiber with `InstancedMesh`; automatically falls back to 2D if WebGL is unavailable).
+4. Click **Preview View** on a selected seat to inspect the `1.15m` seated eye-height perspective with limited drag look-around and seated heads in front. Compare front (`A`), middle (`E`), back (`J`), and corner seats.
+5. Click **Hold Seats** (5-minute atomic Redis hold) and **Complete Demo Pay** (idempotent settlement backed by PostgreSQL unique `(show_id, seat_id)` constraint).

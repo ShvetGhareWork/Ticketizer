@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import {
   Clock,
@@ -9,11 +10,33 @@ import {
   X,
   Accessibility,
   Crown,
+  Box,
+  Grid3X3,
+  Eye,
+  Image as ImageIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import Header from "@/components/Header";
+import { buildHallLayoutFromGrid } from "@/utils/hallLayoutBuilder";
+import { SeatAvailabilityStatus, SeatCategory } from "@/types/theatre";
+import WebGLSafeHall from "@/components/theatre/WebGLSafeHall";
+import TheatrePictorialView from "@/components/theatre/TheatrePictorialView";
+
+const TheatreHall3D = dynamic(
+  () => import("@/components/theatre/TheatreHall3D"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="border border-gray-200 bg-[#eef2f6] h-[420px] sm:h-[520px] rounded-xl flex items-center justify-center">
+        <span className="text-xs font-bold text-blue-600 animate-pulse uppercase tracking-wider">
+          Loading 3D Hall...
+        </span>
+      </div>
+    ),
+  }
+);
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -51,6 +74,8 @@ export default function SeatSelectionPage() {
   } | null>(null);
   const [mounted, setMounted] = useState(false);
   const [seatQuantity, setSeatQuantity] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<"2d" | "3d" | "pictorial">("2d");
+  const [previewSeatId, setPreviewSeatId] = useState<string | null>(null);
 
   // OTP Verification States
   const [otpCode, setOtpCode] = useState("");
@@ -187,6 +212,37 @@ export default function SeatSelectionPage() {
       : showId === 2
         ? "Las Vegas Sphere (Immersive Sphere Layout)"
         : "Comedy Club Theater (Intimate Layout)";
+
+  const hallLayout3D = useMemo(() => {
+    return buildHallLayoutFromGrid({
+      hallId: `show-${showId}`,
+      name: venueName,
+      rows: ROWS,
+      cols: COLS,
+      isAisleCol: (col) =>
+        (isSphere && (col === 5 || col === 11)) ||
+        (isStadium && (col === 7 || col === 18)) ||
+        (isTheater && (col === 4 || col === 9)),
+      isAisleRow: (row) => isStadium && row === "G",
+      getCategory: (row, col): SeatCategory => {
+        const isPremium =
+          (isSphere && ["A", "B", "C", "D", "E"].includes(row) && col >= 6 && col <= 10) ||
+          (isStadium && ["A", "B", "C"].includes(row) && col >= 8 && col <= 17) ||
+          (isTheater && ["A", "B"].includes(row) && col >= 5 && col <= 8);
+        return isPremium ? "VIP" : "STANDARD";
+      },
+    });
+  }, [showId, venueName, ROWS, COLS, isSphere, isStadium, isTheater]);
+
+  const priceByCategory3D = useMemo<Record<SeatCategory, number>>(() => {
+    const std = getSeatPriceAndTier("Z1").price;
+    const vip = getSeatPriceAndTier("A8").price;
+    return {
+      STANDARD: std,
+      PREMIUM: vip,
+      VIP: vip,
+    };
+  }, [isSphere, isStadium, isTheater]);
 
   const [timeLeft, setTimeLeft] = useState(585);
 
@@ -433,6 +489,118 @@ export default function SeatSelectionPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT: SEAT MAP CONTAINER (8 cols) */}
           <div className="lg:col-span-8 bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm flex flex-col min-h-[500px] lg:min-h-[600px]">
+            {/* View Mode Toggle (2D Map / 3D Hall) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <span className="text-[11px] font-bold tracking-widest text-gray-500 uppercase">
+                {viewMode === "2d" ? "2D Seat Map" : "3D Hall & Seat View"}
+              </span>
+              <div
+                role="tablist"
+                aria-label="Seat View Mode"
+                className="inline-flex bg-[#F0F4F8] border border-gray-200 rounded-lg p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "2d"}
+                  onClick={() => {
+                    setViewMode("2d");
+                    setPreviewSeatId(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all duration-200 cursor-pointer ${
+                    viewMode === "2d"
+                      ? "bg-white text-[#0D6EFD] shadow-sm"
+                      : "text-gray-500 hover:text-gray-900"
+                  }`}
+                >
+                  <Grid3X3 className="w-3.5 h-3.5" />
+                  2D Map
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "3d"}
+                  onClick={() => setViewMode("3d")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all duration-200 cursor-pointer ${
+                    viewMode === "3d"
+                      ? "bg-white text-[#0D6EFD] shadow-sm"
+                      : "text-gray-500 hover:text-gray-900"
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  3D Hall
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "pictorial"}
+                  onClick={() => {
+                    setViewMode("pictorial");
+                    setPreviewSeatId(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all duration-200 cursor-pointer ${
+                    viewMode === "pictorial"
+                      ? "bg-white text-[#0D6EFD] shadow-sm"
+                      : "text-gray-500 hover:text-gray-900"
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  Pictorial
+                </button>
+              </div>
+            </div>
+
+            {viewMode === "pictorial" ? (
+              <div className="flex-1 flex flex-col justify-center">
+                <TheatrePictorialView
+                  layout={hallLayout3D}
+                  seatStatusMap={Object.fromEntries(
+                    hallLayout3D.seats.map((s) => {
+                      const raw = seats[s.id];
+                      let mapped: SeatAvailabilityStatus = "available";
+                      if (raw?.status === "BOOKED") mapped = "booked";
+                      else if (raw?.status === "LOCKED" && !selectedSeatsList.includes(s.id))
+                        mapped = "held";
+                      return [s.id, mapped];
+                    })
+                  )}
+                  selectedSeatIds={selectedSeatsList}
+                  priceByCategory={priceByCategory3D}
+                  showTitle={eventMeta?.title || "Live Show"}
+                  onToggleSeat={handleSeatClick}
+                />
+              </div>
+            ) : viewMode === "3d" ? (
+              <div className="flex-1 flex flex-col justify-center">
+                <WebGLSafeHall
+                  fallback2D={
+                    <div className="text-center py-8 text-xs font-semibold text-gray-500">
+                      Please switch to the 2D Map tab above to select seats.
+                    </div>
+                  }
+                >
+                  <TheatreHall3D
+                    layout={hallLayout3D}
+                    seatStatusMap={Object.fromEntries(
+                      hallLayout3D.seats.map((s) => {
+                        const raw = seats[s.id];
+                        let mapped: SeatAvailabilityStatus = "available";
+                        if (raw?.status === "BOOKED") mapped = "booked";
+                        else if (raw?.status === "LOCKED" && !selectedSeatsList.includes(s.id))
+                          mapped = "held";
+                        return [s.id, mapped];
+                      })
+                    )}
+                    selectedSeatIds={selectedSeatsList}
+                    priceByCategory={priceByCategory3D}
+                    onToggleSeat={handleSeatClick}
+                    previewSeatId={previewSeatId}
+                    onChangePreviewSeat={setPreviewSeatId}
+                  />
+                </WebGLSafeHall>
+              </div>
+            ) : (
+              <>
             {/* Stage Area */}
             <div className="w-full bg-[#F0F4F8] border border-gray-200 rounded-lg py-4 sm:py-6 lg:py-8 flex items-center justify-center mb-8 sm:mb-12 lg:mb-16">
               <span className="text-[10px] sm:text-xs lg:text-sm font-bold tracking-widest text-gray-500 uppercase">
@@ -649,6 +817,8 @@ export default function SeatSelectionPage() {
                 </span>
               </div>
             </div>
+              </>
+            )}
           </div>
 
           {/* RIGHT: ORDER SUMMARY (4 cols, Sticky) */}
@@ -689,6 +859,18 @@ export default function SeatSelectionPage() {
                             <span className="font-mono font-bold text-blue-700 text-sm sm:text-base">
                               ${price.toFixed(2)}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setViewMode("3d");
+                                setPreviewSeatId(seat);
+                              }}
+                              title={`Preview 3D view from seat ${seat}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded transition-colors cursor-pointer"
+                            >
+                              <Eye size={12} />
+                              Preview
+                            </button>
                             <button
                               onClick={() => handleSeatClick(seat)}
                               className="text-gray-400 hover:text-red-500 transition-colors p-1 -mr-1"

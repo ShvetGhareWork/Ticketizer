@@ -11,7 +11,7 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOrigins: "*"
+            allowedOrigins: "${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}"
             allowedMethods:
               - GET
               - POST
@@ -33,7 +33,7 @@ spring:
         - id: booking-service
           uri: lb://booking-service
           predicates:
-            - Path=/api/v1/bookings/**, /api/v1/reservations/**
+            - Path=/api/v1/bookings/**, /api/v1/reservations/**, /api/v1/theatre/**
             
         - id: payment-service
           uri: lb://payment-service
