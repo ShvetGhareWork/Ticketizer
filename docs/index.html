@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ticketizer — Apache JMeter Load Test Reports</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 40px 20px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .badge { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 700; background: #dbeafe; color: #1d4ed8; border-radius: 6px; }
+    h1 { margin: 12px 0 8px; font-size: 28px; }
+    p { color: #475569; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .card ul { margin: 0 0 16px; padding-left: 18px; color: #334155; font-size: 14px; line-height: 1.6; }
+    .btn { display: inline-block; background: #0d6efd; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px; }
+    .btn:hover { background: #0b5ed7; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">VERIFIED LOAD TEST PROOF</span>
+    <h1>Ticketizer — Apache JMeter 5.6.3 Reports</h1>
+    <p>Interactive Apache JMeter HTML dashboards generated against the live Spring Cloud API Gateway (:8080) → Booking Service (:8083) → Redis 7 + PostgreSQL 16 stack.</p>
+    <div class="grid">
+      <div class="card">
+        <h2>10k Write Burst &amp; DB Availability</h2>
+        <ul>
+          <li><strong>10,500</strong> total requests (<strong>0.00%</strong> error rate)</li>
+          <li><strong>149</strong> seats locked once, <strong>9,851</strong> × <code>409 Conflict</code></li>
+          <li><strong>500 / 500</strong> <code>GET /shows</code> DB probes <code>200 OK</code></li>
+        </ul>
+        <a class="btn" href="./reports/burst-report/index.html">Open Burst Dashboard →</a>
+      </div>
+      <div class="card">
+        <h2>10k Single-Seat Contention (E7)</h2>
+        <ul>
+          <li><strong>10,000</strong> simultaneous requests on seat <code>E7</code></li>
+          <li>Exactly <strong>1</strong> × <code>200 OK</code> winner (zero overselling)</li>
+          <li><strong>9,128</strong> × <code>409 Conflict</code> rejections</li>
+        </ul>
+        <a class="btn" href="./reports/contention-report/index.html">Open Contention Dashboard →</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

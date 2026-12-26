@@ -14,7 +14,7 @@
 [![Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=flat-square&logo=apachekafka&logoColor=white)](https://kafka.apache.org)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-**[Live Demo](https://ticketizer-five.vercel.app)** · **[Video Walkthrough](https://youtu.be/4TIaE3U9K-Q)** · **[Load Test Suite](load-tests/README.md)** · **[CI Workflows](.github/workflows/ci.yml)**
+**[Live Demo](https://ticketizer-five.vercel.app)** · **[Interactive JMeter Reports](https://shvetgharework.github.io/Ticketizer/)** · **[Video Walkthrough](https://youtu.be/4TIaE3U9K-Q)** · **[Load Test Suite](load-tests/README.md)** · **[CI Workflows](.github/workflows/ci.yml)**
 
 </div>
 
@@ -22,7 +22,12 @@
 
 ## Verified Load Test & Zero-Overselling Proofs (For Reviewers)
 
-All concurrency, zero-overselling, and database availability claims are backed by **reproducible Apache JMeter 5.6.3 plans, PostgreSQL verification queries, and GitHub Actions workflows** in this repository.
+All concurrency, zero-overselling, and database availability claims are backed by **interactive Apache JMeter 5.6.3 HTML dashboards, PostgreSQL verification queries, and GitHub Actions workflows** in this repository.
+
+> **Interactive JMeter HTML Dashboards:**
+> - **[Open JMeter Reports Portal (GitHub Pages)](https://shvetgharework.github.io/Ticketizer/)**
+> - **[10k Write Burst & DB Availability HTML Report](https://shvetgharework.github.io/Ticketizer/reports/burst-report/index.html)** (`docs/reports/burst-report/index.html`)
+> - **[10k Single-Seat Contention HTML Report](https://shvetgharework.github.io/Ticketizer/reports/contention-report/index.html)** (`docs/reports/contention-report/index.html`)
 
 ### 1. Live Benchmark Results (JMeter CLI → API Gateway `:8080` → Booking Service `:8083` → Redis 7 + PostgreSQL 16)
 

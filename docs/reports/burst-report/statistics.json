@@ -1,0 +1,50 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 10500,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 4362.691619047604,
+    "medianResTime" : 3392.0,
+    "minResTime" : 23.0,
+    "maxResTime" : 23545.0,
+    "pct1ResTime" : 9349.9,
+    "pct2ResTime" : 10365.0,
+    "pct3ResTime" : 14221.849999999997,
+    "throughput" : 101.03828870007024,
+    "receivedKBytesPerSec" : 61.322591950856896,
+    "sentKBytesPerSec" : 23.995682041526734
+  },
+  "POST Hold Any Seat" : {
+    "transaction" : "POST Hold Any Seat",
+    "sampleCount" : 10000,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 4478.03199999999,
+    "medianResTime" : 3545.5,
+    "minResTime" : 91.0,
+    "maxResTime" : 23545.0,
+    "pct1ResTime" : 9424.599999999999,
+    "pct2ResTime" : 10408.799999999996,
+    "pct3ResTime" : 14352.739999999994,
+    "throughput" : 99.28218976797753,
+    "receivedKBytesPerSec" : 58.50115772340975,
+    "sentKBytesPerSec" : 24.083716526389207
+  },
+  "GET Shows (DB Read Probe)" : {
+    "transaction" : "GET Shows (DB Read Probe)",
+    "sampleCount" : 500,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 2055.8840000000014,
+    "medianResTime" : 341.5,
+    "minResTime" : 23.0,
+    "maxResTime" : 14050.0,
+    "pct1ResTime" : 6417.1,
+    "pct2ResTime" : 9117.25,
+    "pct3ResTime" : 10786.070000000002,
+    "throughput" : 4.81153228057007,
+    "receivedKBytesPerSec" : 4.621890246542914,
+    "sentKBytesPerSec" : 0.6531279169914451
+  }
+}
